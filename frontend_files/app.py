@@ -17,6 +17,18 @@ BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:7860")
 REQUEST_TIMEOUT = 150
 
 
+def show_answer(text):
+    """
+    Render an answer, escaping dollar signs.
+
+    Streamlit's markdown treats text between two dollar signs as LaTeX, so an
+    answer quoting two amounts ("$50 per night ... $150 per stay") renders the
+    text between them as a formula. Escaping the dollar signs keeps prices
+    readable, which matters for a tool whose answers are mostly fees.
+    """
+    st.write(text.replace("$", r"\$"))
+
+
 # ---------------------------------------------------------
 # Page configuration
 # ---------------------------------------------------------
@@ -137,13 +149,13 @@ if st.button("Submit", type="primary"):
                 if response_type == "Answer only":
 
                     st.subheader("Answer")
-                    st.write(result["answer"])
+                    show_answer(result["answer"])
 
                 # -- Answer + Relevant Chunks -------------------
                 else:
 
                     st.subheader("Answer")
-                    st.write(result["answer"])
+                    show_answer(result["answer"])
 
                     st.subheader("Relevant Chunks")
                     for i, chunk in enumerate(result["relevant_chunks"], start=1):
